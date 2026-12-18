@@ -672,7 +672,7 @@ window.submitQuote = function(method) {
 
     if (method === 'whatsapp') {
         window.open(
-            `https://wa.me/919398453760?text=${encodeURIComponent(message)}`,
+            `https://wa.me/918019998382?text=${encodeURIComponent(message)}`,
             '_blank'
         );
         return;
