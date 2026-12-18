@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Portal | Excipure Pharma</title>
+    <meta name="description" content="Register as a verified manufacturer or importer of pharmaceutical excipients on Excipure Pharma.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 font-sans">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DXEZS7HMCH"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-DXEZS7HMCH');
+</script>
+
+<!-- 1. NAVIGATION (supplier.html) -->
+<nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-lg border-b border-slate-200">
+    <div class="container mx-auto px-4 py-3 md:py-5">
+        <div class="flex justify-between items-center gap-2">
+            <div class="flex items-center gap-4">
+                <a href="/"><img src="images/logo.png" alt="Excipure Pharma" class="h-10 md:h-20 w-auto object-contain"></a>
+                <div class="hidden md:flex gap-8 ml-10">
+                    <a href="/" class="text-slate-500 hover:text-[#004b8d] font-black text-sm uppercase tracking-widest transition">Home</a>
+                    <a href="about" class="text-slate-500 hover:text-[#004b8d] font-black text-sm uppercase tracking-widest transition">About Us</a>
+                    <a href="contact" class="text-slate-500 hover:text-[#004b8d] font-black text-sm uppercase tracking-widest transition">Contact Us</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 md:gap-6">
+                <span class="text-[11px] md:text-sm font-black text-[#1a7139] uppercase tracking-widest">Supplier Portal</span>
+                <button id="sign-out" class="hidden items-center gap-2 px-4 py-3 bg-slate-100 text-slate-600 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-[#004b8d] hover:text-white transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i><span class="hidden md:inline">Sign out</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container mx-auto px-4 md:px-6 py-10 md:py-16">
+
+    <!-- Message banner -->
+    <div id="banner" class="hidden max-w-5xl mx-auto mb-8 p-5 rounded-2xl font-bold"></div>
+
+    <!-- Not configured -->
+    <section id="config-view" class="hidden max-w-xl mx-auto bg-white rounded-[2rem] p-10 shadow-xl border border-slate-100 text-center">
+        <h1 class="text-3xl font-black text-[#004b8d] mb-4 uppercase">Coming soon</h1>
+        <p class="text-slate-500 font-medium">Supplier registration is being set up. Please <a href="contact" class="text-[#004b8d] font-bold underline">contact us</a> to register in the meantime.</p>
+    </section>
+
+    <!-- Signed out: sign in, register, forgot password, set new password -->
+    <section id="auth-view" class="hidden max-w-5xl mx-auto">
+        <div class="grid lg:grid-cols-2 gap-12 items-start">
+            <div class="space-y-8">
+                <div>
+                    <h1 class="text-4xl md:text-5xl font-black text-[#004b8d] mb-6 uppercase">Sell to verified buyers</h1>
+                    <p class="text-lg text-slate-500 font-medium leading-relaxed">Excipure lists only manufacturers and authorised importers whose licences and quality systems we have checked. Buyers' QA teams trust the Verified badge.</p>
+                </div>
+                <ol class="space-y-4">
+                    <li class="flex gap-4 items-start"><span class="w-9 h-9 shrink-0 rounded-xl bg-blue-50 text-[#004b8d] font-black flex items-center justify-center">1</span><p class="font-semibold text-slate-600 pt-1.5">Create an account and add your company details</p></li>
+                    <li class="flex gap-4 items-start"><span class="w-9 h-9 shrink-0 rounded-xl bg-blue-50 text-[#004b8d] font-black flex items-center justify-center">2</span><p class="font-semibold text-slate-600 pt-1.5">Upload your drug licence (manufacturing, or wholesale for importers)</p></li>
+                    <li class="flex gap-4 items-start"><span class="w-9 h-9 shrink-0 rounded-xl bg-blue-50 text-[#004b8d] font-black flex items-center justify-center">3</span><p class="font-semibold text-slate-600 pt-1.5">Answer and sign the quality questionnaire</p></li>
+                    <li class="flex gap-4 items-start"><span class="w-9 h-9 shrink-0 rounded-xl bg-green-50 text-[#1a7139] font-black flex items-center justify-center">4</span><p class="font-semibold text-slate-600 pt-1.5">We verify with GST, CDSCO / State FDA records, and get in touch</p></li>
+                </ol>
+            </div>
+
+            <div class="bg-white rounded-[2rem] p-8 md:p-10 shadow-xl border border-slate-100">
+                <div id="auth-tabs" class="flex bg-slate-50 p-1 rounded-2xl mb-8 border border-slate-100">
+                    <button data-tab="signin" class="auth-tab flex-1 py-3 rounded-xl font-black text-sm uppercase tracking-wider">Sign in</button>
+                    <button data-tab="register" class="auth-tab flex-1 py-3 rounded-xl font-black text-sm uppercase tracking-wider">Register</button>
+                </div>
+
+                <form id="signin-form" class="auth-form space-y-5">
+                    <div><label class="lbl" for="si-email">Email</label><input id="si-email" name="email" type="email" required autocomplete="email" class="inp"></div>
+                    <div><label class="lbl" for="si-password">Password</label><input id="si-password" name="password" type="password" required autocomplete="current-password" class="inp"></div>
+                    <button type="submit" class="btn-primary w-full">Sign in</button>
+                    <button type="button" data-tab="forgot" class="auth-tab-link block mx-auto text-sm font-bold text-slate-400 hover:text-[#004b8d]">Forgot password?</button>
+                </form>
+
+                <form id="register-form" class="auth-form hidden space-y-5">
+                    <div><label class="lbl" for="rg-name">Your full name</label><input id="rg-name" name="full_name" required maxlength="120" autocomplete="name" class="inp"></div>
+                    <div><label class="lbl" for="rg-designation">Designation</label><input id="rg-designation" name="designation" required maxlength="120" placeholder="e.g. Director, QA Head" class="inp"></div>
+                    <div><label class="lbl" for="rg-phone">Mobile number</label><input id="rg-phone" name="phone" type="tel" required pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile" autocomplete="tel-national" class="inp"></div>
+                    <div><label class="lbl" for="rg-email">Work email</label><input id="rg-email" name="email" type="email" required autocomplete="email" class="inp"></div>
+                    <div><label class="lbl" for="rg-password">Password</label><input id="rg-password" name="password" type="password" required minlength="8" autocomplete="new-password" class="inp"><p class="hint">At least 8 characters</p></div>
+                    <label class="flex gap-3 items-start text-base font-semibold text-slate-600">
+                        <input type="checkbox" name="terms" required class="mt-1 w-4 h-4 accent-[#004b8d]">
+                        <span>My company is a manufacturer or authorised importer. I agree to the <a href="privacy" target="_blank" class="text-[#004b8d] underline">Privacy Policy</a> and to Excipure verifying the details I submit with the issuing authorities.</span>
+                    </label>
+                    <button type="submit" class="btn-primary w-full">Create supplier account</button>
+                </form>
+
+                <form id="forgot-form" class="auth-form hidden space-y-5">
+                    <p class="text-slate-500 font-medium">Enter your email and we'll send a link to set a new password.</p>
+                    <div><label class="lbl" for="fg-email">Email</label><input id="fg-email" name="email" type="email" required autocomplete="email" class="inp"></div>
+                    <button type="submit" class="btn-primary w-full">Send reset link</button>
+                    <button type="button" data-tab="signin" class="auth-tab-link block mx-auto text-sm font-bold text-slate-400 hover:text-[#004b8d]">Back to sign in</button>
+                </form>
+
+                <form id="reset-form" class="auth-form hidden space-y-5">
+                    <p class="text-slate-500 font-medium">Choose a new password.</p>
+                    <div><label class="lbl" for="rs-password">New password</label><input id="rs-password" name="password" type="password" required minlength="8" autocomplete="new-password" class="inp"></div>
+                    <button type="submit" class="btn-primary w-full">Save new password</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Signed in -->
+    <section id="portal-view" class="hidden max-w-5xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <p class="text-sm font-black text-slate-500 uppercase tracking-wider mb-2" id="portal-greeting"></p>
+                <h1 class="text-3xl md:text-4xl font-black text-[#004b8d] uppercase" id="portal-company">Your company</h1>
+            </div>
+            <span id="portal-status" class="self-start md:self-auto"></span>
+        </div>
+
+        <div id="steps" class="grid grid-cols-5 gap-1 md:gap-2 bg-white p-1 md:p-2 rounded-2xl border border-slate-200 mb-8"></div>
+
+        <div id="step-content" class="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-slate-100"></div>
+    </section>
+
+    <!-- Wrong account type -->
+    <section id="not-supplier-view" class="hidden max-w-xl mx-auto bg-white rounded-[2rem] p-10 shadow-xl border border-slate-100 text-center">
+        <h1 class="text-2xl font-black text-[#004b8d] mb-4 uppercase">This is a buyer account</h1>
+        <p class="text-slate-500 font-medium">The supplier portal is only for manufacturers and authorised importers. Please sign out and register a separate supplier account.</p>
+    </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-white border-t border-slate-200 pt-12 pb-10">
+    <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between gap-6 text-xs font-black text-slate-400 tracking-widest uppercase">
+        <p>© 2026 EXCIPURE PHARMA. ALL RIGHTS RESERVED.</p>
+        <div class="flex gap-6">
+            <a href="privacy" class="hover:text-[#004b8d]">Privacy</a>
+            <a href="compliance" class="hover:text-[#004b8d]">Compliance</a>
+            <a href="contact" class="hover:text-[#004b8d]">Support</a>
+        </div>
+    </div>
+</footer>
+
+<style type="text/tailwindcss">
+    .lbl { @apply block text-sm font-black text-slate-500 uppercase tracking-wider mb-2; }
+    .inp { @apply w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-[#004b8d] focus:bg-white outline-none transition-all font-semibold text-base; }
+    .hint { @apply text-sm text-slate-500 mt-2 font-semibold; }
+    .btn-primary { @apply bg-[#004b8d] text-white px-8 py-4 rounded-2xl font-black uppercase tracking-wider text-base shadow-lg shadow-blue-100 hover:bg-[#1a7139] transition-all duration-300 disabled:opacity-50 disabled:cursor-wait; }
+    .btn-light { @apply bg-slate-100 text-slate-700 px-5 py-3 rounded-xl font-black uppercase tracking-wider text-sm hover:bg-slate-200 transition; }
+    .auth-tab.active { @apply bg-white text-[#004b8d] shadow-sm; }
+    .auth-tab:not(.active) { @apply text-slate-400; }
+</style>
+
+<script src="supabase-config.js"></script>
+<script src="supplier.js"></script>
+</body>
+</html>
